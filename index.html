@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petit Bingo - Multiplayer</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
+</head>
+<body>
+
+    <div id="overlay-anim" class="overlay-win hidden"></div>
+
+    <div id="waiting-screen" class="overlay-login">
+        <div class="login-box">
+            <img src="logo.jpg" alt="Logo" style="height:60px; margin-bottom:20px;">
+            <h2>Aguardando o Administrador...</h2>
+            <p style="color:#f1c40f; margin-top:10px;">O episódio ainda não começou.</p>
+        </div>
+    </div>
+
+    <div id="login-screen" class="overlay-login hidden">
+        <div class="login-box">
+            <img src="logo.jpg" alt="Logo" style="height: 60px; margin-bottom: 20px;">
+            <h2>Quem é você?</h2>
+            <input type="text" id="username-input" placeholder="Seu nome ou apelido">
+            <button onclick="entrarNoJogo()" class="btn-entrar">ENTRAR NO BINGO</button>
+        </div>
+    </div>
+
+    <div class="main-layout hidden" id="main-content">
+        <div class="main-container">
+            <header>
+                <div class="logo-top-bar"><img src="logo.jpg" alt="Logo" class="small-logo"></div>
+                <div class="bingo-header">
+                    <img src="tanguy_felis.png" alt="Tanguy" class="professor-pic">
+                    <div class="bingo-title-container">
+                        <img src="petit_bingo.jpg" alt="Petit Bingo" class="bingo-title-img">
+                        <p class="bingo-subtitle">O JOGO DE SOMA NÃO ZERO</p>
+                    </div>
+                    <img src="daniel_feliz.png" alt="Daniel" class="professor-pic">
+                </div>
+            </header>
+            <div id="cartela-container"></div>
+        </div>
+
+        <aside class="sidebar">
+            <h3>Online agora</h3>
+            <ul id="users-list"></ul>
+        </aside>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
