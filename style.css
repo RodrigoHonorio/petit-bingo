@@ -1,66 +1,79 @@
-* { box-sizing: border-box; margin: 0; padding: 0; }
-
-body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: #1a1a1a;
-    color: white;
-    min-height: 100vh;
+:root{
+  --fundo:#071a33; --fundo2:#0b2a52; --cartao:#ffffff; --tinta:#12233d;
+  --amarelo:#f5c518; --amarelo2:#ffd94d; --verde:#1db954; --vermelho:#e5484d;
+  --cinza:#5b6b82; --borda:#d9e2ef; --raio:16px;
 }
-
-.main-layout {
-    display: flex;
-    max-width: 1000px;
-    margin: 0 auto;
-    gap: 20px;
-    padding: 20px;
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tinta);
+  background:radial-gradient(1200px 600px at 50% -10%,var(--fundo2),var(--fundo));min-height:100vh}
+.hidden{display:none!important}
+.topo{text-align:center;color:#fff;padding:28px 16px 8px}
+.logo{font-size:clamp(2rem,6vw,3.2rem);font-weight:900;letter-spacing:.04em}
+.logo span{color:var(--amarelo)}
+.slogan{margin:2px 0 0;color:#bcd2f2;font-style:italic}
+main{max-width:1080px;margin:0 auto;padding:18px 14px 30px}
+.cartao{background:var(--cartao);border-radius:var(--raio);padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.35);margin-bottom:16px}
+h1{margin:0 0 14px;font-size:1.5rem} h2{margin:0 0 10px;font-size:1.1rem}
+label{display:block;font-weight:600;margin:10px 0}
+input{display:block;width:100%;margin-top:6px;padding:12px;border:2px solid var(--borda);border-radius:10px;font-size:1.05rem}
+input:focus{outline:none;border-color:var(--amarelo)}
+#codigo{text-transform:uppercase;letter-spacing:.25em;font-weight:800;text-align:center}
+.duas-colunas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
+.bloco{border:2px solid var(--borda);border-radius:var(--raio);padding:16px}
+.bloco p{color:var(--cinza)}
+button{cursor:pointer;border:2px solid var(--borda);background:#fff;color:var(--tinta);
+  padding:11px 18px;border-radius:999px;font-weight:700;font-size:1rem;transition:transform .08s,background .15s}
+button:hover{transform:translateY(-1px)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.primario{background:var(--amarelo);border-color:var(--amarelo);width:100%}
+.primario:hover{background:var(--amarelo2)}
+.perigo{border-color:var(--vermelho);color:var(--vermelho)}
+.erro{color:var(--vermelho);font-weight:700;min-height:1.2em}
+.barra-sala{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.rotulo{color:var(--cinza);font-weight:700;text-transform:uppercase;font-size:.8rem;letter-spacing:.1em}
+#sala-codigo{font-size:1.6rem;letter-spacing:.2em;margin:0 10px}
+.selo{background:var(--fundo2);color:#fff;border-radius:999px;padding:4px 12px;font-weight:700;font-size:.85rem}
+.selo.jogando{background:var(--verde)}
+.acoes-sala{display:flex;gap:10px;flex-wrap:wrap}
+.acoes-sala .primario{width:auto}
+.layout{display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:start}
+.aviso{font-weight:700;color:var(--fundo2);min-height:1.3em;margin-top:0}
+.grade{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.casa{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;text-align:center;
+  padding:6px;border:2px solid var(--borda);border-radius:12px;background:#f4f8ff;
+  font-size:clamp(.62rem,1.6vw,.92rem);font-weight:600;line-height:1.15;cursor:pointer;user-select:none;position:relative}
+.casa:hover{border-color:var(--amarelo)}
+.casa.marcada{background:var(--amarelo);border-color:#d9a800;color:#3a2c00}
+.casa.marcada::after{content:"✓";position:absolute;top:2px;right:6px;font-weight:900}
+.casa.livre{background:var(--fundo2);color:var(--amarelo);cursor:default;font-weight:900}
+.casa.travada{cursor:not-allowed;opacity:.85}
+.dica{color:var(--cinza);font-size:.9rem}
+.lateral ul{list-style:none;margin:0 0 18px;padding:0}
+.lateral li{padding:7px 0;border-bottom:1px solid var(--borda);display:flex;justify-content:space-between;gap:8px}
+.ponto{color:var(--verde)} .ponto.off{color:#c3ccd9}
+.conquista{border:2px solid var(--amarelo);background:#fff8dd;border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.conquista strong{display:block}
+.conquista details{margin-top:6px;font-size:.88rem}
+.conquista summary{cursor:pointer;font-weight:700;color:var(--fundo2)}
+.conquista li{border:none;padding:3px 0}
+.banner{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:50;
+  background:var(--amarelo);color:#3a2c00;font-weight:900;font-size:clamp(1rem,3vw,1.4rem);
+  padding:16px 26px;border-radius:999px;box-shadow:0 12px 40px rgba(0,0,0,.45);text-align:center;max-width:92vw}
+footer{text-align:center;color:#8fb0dd;padding:0 16px 26px;font-size:.9rem}
+@media(max-width:760px){
+  .duas-colunas,.layout{grid-template-columns:1fr}
+  .grade{gap:5px}.casa{border-radius:9px;padding:3px}
+  .cartao{padding:14px}
 }
-
-.main-container { flex: 1; }
-
-.sidebar {
-    width: 200px;
-    background: #ffffff;
-    border-radius: 8px;
-    padding: 15px;
-    color: #1a1a1a;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-    height: fit-content;
-}
-
-.sidebar h3 { font-size: 0.8rem; border-bottom: 2px solid #001f3f; margin-bottom: 10px; padding-bottom: 5px; text-transform: uppercase; }
-#users-list { list-style: none; }
-#users-list li { padding: 5px 0; font-size: 0.85rem; border-bottom: 1px solid #eee; font-weight: bold; }
-
-/* Header */
-.logo-top-bar { display: flex; justify-content: center; background-color: #ffffff; padding: 10px; margin-bottom: 20px; border-radius: 4px; }
-.small-logo { height: 40px; }
-.bingo-header { display: flex; align-items: center; justify-content: space-between; background-color: #ffffff; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
-.professor-pic { height: 60px; width: 60px; border-radius: 50%; object-fit: cover; border: 2px solid #1a1a1a; }
-.bingo-title-img { max-width: 180px; }
-.bingo-subtitle { color: #333; font-size: 0.6rem; font-weight: 900; margin-top: 5px; }
-
-/* Grid */
-.bingo-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-.cell {
-    background-color: #ffffff; aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center;
-    text-align: center; padding: 5px; font-size: 0.75rem; font-weight: bold; color: #1a1a1a;
-    border-radius: 4px; cursor: pointer; line-height: 1.1; user-select: none; transition: 0.1s;
-}
-.cell.marked { background-color: #f1c40f; text-decoration: line-through; }
-.cell.free { background-image: url('logo.jpg'); background-size: cover; text-decoration: none !important; }
-
-/* Overlays */
-.overlay-login { position: fixed; inset: 0; background: #001f3f; display: flex; justify-content: center; align-items: center; z-index: 3000; }
-.login-box { background: rgba(255,255,255,0.1); padding: 40px; border-radius: 15px; border: 1px solid #d4af37; text-align: center; width: 320px; }
-.login-box input { padding: 10px; width: 100%; margin-bottom: 15px; border-radius: 4px; border: none; font-size: 1rem; }
-.btn-entrar { background: #f1c40f; color: #001f3f; padding: 12px; width: 100%; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
-
-.overlay-win {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.85); color: #f1c40f; z-index: 4000;
-    display: flex; justify-content: center; align-items: center; font-size: 2.2rem; font-weight: 900; text-align: center; pointer-events: none; padding: 20px;
-}
-.hidden { display: none !important; }
-.animate-pop { animation: pop 0.6s cubic-bezier(0.17, 0.89, 0.32, 1.49); }
-@keyframes pop { 0% { transform: scale(0); } 100% { transform: scale(1); } }
-
-@media (max-width: 600px) { .main-layout { flex-direction: column; } .sidebar { width: 100%; } .cell { font-size: 0.6rem; } }
+/* entrada ultra-simples */
+.entrada-simples{max-width:520px;margin:0 auto 16px;text-align:center}
+.instrucao-grande{font-size:clamp(1.4rem,5vw,2rem);font-weight:900;line-height:1.25;margin:6px 0 18px}
+.entrada-simples #nome{font-size:1.4rem;padding:16px;text-align:center;margin-bottom:14px}
+.botao-enorme{display:block;width:100%;padding:22px 16px;margin:12px 0;border:none;border-radius:18px;
+  font-size:clamp(1.5rem,6vw,2rem);font-weight:900;letter-spacing:.02em;color:#fff}
+.botao-enorme.criar{background:var(--verde)}
+.botao-enorme.entrar{background:var(--fundo2)}
+#campo-codigo input{font-size:1.5rem;padding:16px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.botao-whatsapp{display:inline-block;background:#25d366;color:#fff;font-weight:800;
+  padding:11px 18px;border-radius:999px;text-decoration:none}

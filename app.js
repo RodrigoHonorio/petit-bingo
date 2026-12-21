@@ -1,0 +1,360 @@
+// Petit Bingo — salas com anfitrião rotativo, sem cadastro.
+// Identidade: Firebase Anonymous Auth (grátis). Cada navegador ganha um uid;
+// as regras do banco (database.rules.json) só deixam cada um mexer no seu
+// próprio jogador, e só o anfitrião muda o estado da sala.
+(function () {
+  "use strict";
+  const L = window.PetitLogic;
+  const firebaseConfig = {
+    apiKey: "AIzaSyDgJWT-FD0KX7-CohLWYALrmxylAE9zyh8",
+    authDomain: "petitbingo-542f0.firebaseapp.com",
+    databaseURL: "https://petitbingo-542f0-default-rtdb.firebaseio.com",
+    projectId: "petitbingo-542f0",
+    storageBucket: "petitbingo-542f0.firebasestorage.app",
+    messagingSenderId: "830297318820",
+    appId: "1:830297318820:web:7f55816d1bd4f132b3cd31"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+  const auth = firebase.auth();
+
+  const $ = id => document.getElementById(id);
+  const COOLDOWN_MS = 3000;      // entre uma marca e outra
+  const DESMARCAR_MS = 10000;    // janela para corrigir toque errado
+  let uid = null, sala = null, meuNome = "", souHost = false;
+  let estado = null;             // snapshot da sala
+  let ultimaMarca = 0;
+  let reivindicado = { linha: false, coluna: false, full: false };
+  let rodadaVista = null;
+
+  const salaRef = () => db.ref("rooms/" + sala);
+  const euRef = () => db.ref("rooms/" + sala + "/players/" + uid);
+  const agora = () => firebase.database.ServerValue.TIMESTAMP;
+
+  function erro(msg) { $("erro-entrada").textContent = msg || ""; }
+  function banner(msg) {
+    const b = $("banner"); b.textContent = msg; b.classList.remove("hidden");
+    clearTimeout(banner._t); banner._t = setTimeout(() => b.classList.add("hidden"), 6000);
+  }
+  function hora(ts) {
+    return ts ? new Date(ts).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "—";
+  }
+  function escapar(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  async function garantirLogin() {
+    if (auth.currentUser) { uid = auth.currentUser.uid; return; }
+    try {
+      const cred = await auth.signInAnonymously();
+      uid = cred.user.uid;
+    } catch (e) {
+      throw new Error("Não consegui entrar sem cadastro. O dono do Firebase precisa ativar " +
+        "Authentication → Sign-in method → Anonymous (é grátis). Detalhe: " + e.code);
+    }
+  }
+
+  function nomeValido() {
+    meuNome = $("nome").value.trim().slice(0, 24);
+    if (!meuNome) { erro("Digite seu nome ou apelido primeiro."); return false; }
+    localStorage.setItem("petit-nome", meuNome);
+    return true;
+  }
+
+  async function criarSala() {
+    if (!nomeValido()) return;
+    erro(""); $("btn-criar").disabled = true;
+    try {
+      await garantirLogin();
+      for (let tentativa = 0; tentativa < 8; tentativa++) {
+        const codigo = L.gerarCodigoSala();
+        const ref = db.ref("rooms/" + codigo);
+        const existente = await ref.child("meta").once("value");
+        if (existente.exists()) continue;
+        sala = codigo; souHost = true;
+        await ref.child("meta").set({
+          hostUid: uid, hostName: meuNome, status: "lobby",
+          rodada: 1, createdAt: agora()
+        });
+        await entrarComoJogador();
+        return;
+      }
+      erro("Não consegui gerar um código livre. Tente de novo.");
+    } catch (e) { erro(e.message); }
+    finally { $("btn-criar").disabled = false; }
+  }
+
+  async function entrarSala() {
+    if (!nomeValido()) return;
+    // Sem código (nem pelo link): mostra o campo e espera digitar.
+    if (!$("codigo").value.trim() && $("campo-codigo").classList.contains("hidden")) {
+      $("campo-codigo").classList.remove("hidden");
+      $("btn-entrar").textContent = "🚪 ENTRAR NA SALA";
+      erro("Digite o código da sala e toque de novo.");
+      $("codigo").focus();
+      return;
+    }
+    const codigo = $("codigo").value.trim().toUpperCase();
+    if (!L.codigoValido(codigo)) { erro("Código inválido: são 6 letras/números, ex.: ABC234."); return; }
+    erro(""); $("btn-entrar").disabled = true;
+    try {
+      await garantirLogin();
+      const meta = await db.ref("rooms/" + codigo + "/meta").once("value");
+      if (!meta.exists()) { erro("Sala " + codigo + " não existe. Confira o código com quem criou."); return; }
+      sala = codigo;
+      souHost = meta.val().hostUid === uid;
+      await entrarComoJogador();
+    } catch (e) { erro(e.message); }
+    finally { $("btn-entrar").disabled = false; }
+  }
+
+  async function entrarComoJogador() {
+    const snap = await euRef().once("value");
+    if (!snap.exists()) {
+      await euRef().set({
+        name: meuNome, joinedAt: agora(), online: true,
+        card: L.gerarCartela(), marks: {}
+      });
+    } else {
+      await euRef().update({ name: meuNome, online: true });
+    }
+    euRef().child("online").onDisconnect().set(false);
+    localStorage.setItem("petit-sala", sala);
+    history.replaceState(null, "", "?sala=" + sala);
+    $("tela-entrada").classList.add("hidden");
+    $("tela-jogo").classList.remove("hidden");
+    $("sala-codigo").textContent = sala;
+    const linkConvite = location.origin + location.pathname + "?sala=" + sala;
+    $("btn-whatsapp").href = "https://wa.me/?text=" +
+      encodeURIComponent("Vem pro Petit Bingo! Toque no link, escreva seu nome e aperte ENTRAR: " + linkConvite);
+    salaRef().on("value", s => { estado = s.val() || {}; render(); });
+  }
+
+  // ---------- ações do anfitrião ----------
+  async function iniciar() {
+    await salaRef().child("meta").update({ status: "playing", startedAt: agora() });
+  }
+  async function encerrar() {
+    await salaRef().child("meta").update({ status: "finished", finishedAt: agora() });
+  }
+  async function novaRodada() {
+    // Limpa conquistas e marcas de todos e volta ao lobby; cada jogador
+    // sorteia cartela nova ao ver a rodada mudar.
+    const updates = {};
+    updates["meta/status"] = "lobby";
+    updates["meta/rodada"] = (estado.meta.rodada || 1) + 1;
+    updates["meta/startedAt"] = null;
+    updates["winners"] = null;
+    Object.keys(estado.players || {}).forEach(p => { updates["players/" + p + "/marks"] = null; });
+    await salaRef().update(updates);
+  }
+
+  // ---------- marcar / reivindicar ----------
+  async function tocarCasa(casa) {
+    if (!estado || !estado.meta || estado.meta.status !== "playing") return;
+    if (casa === 12) return;
+    const eu = (estado.players || {})[uid] || {};
+    const marks = eu.marks || {};
+    const t = Date.now();
+    if (marks[casa]) {
+      if (t - marks[casa] > DESMARCAR_MS) {
+        banner("Marca antiga não sai — é a prova do horário. 😉");
+        return;
+      }
+      await euRef().child("marks/" + casa).remove();
+      return;
+    }
+    if (t - ultimaMarca < COOLDOWN_MS) {
+      banner("Calma! Uma marca a cada 3 segundos.");
+      return;
+    }
+    ultimaMarca = t;
+    await euRef().child("marks/" + casa).set(agora());
+    // confere com a marca nova incluída
+    const novas = Object.assign({}, marks, { [casa]: t });
+    verificarConquistas(eu.card, novas);
+  }
+
+  // Linha e coluna NÃO param o jogo: só registram quem fez primeiro e
+  // avisam todo mundo. Só a cartela cheia (bingo total) encerra a partida.
+  async function verificarConquistas(cartela, marks) {
+    const r = L.conferir(marks);
+    if (r.linhas.length && !reivindicado.linha) {
+      reivindicado.linha = true;
+      await reivindicar("linha", cartela, marks, r.linhas[0]);
+    }
+    if (r.colunas.length && !reivindicado.coluna) {
+      reivindicado.coluna = true;
+      await reivindicar("coluna", cartela, marks, r.colunas[0]);
+    }
+    if (r.cheia && !reivindicado.full) {
+      reivindicado.full = true;
+      const ganhou = await reivindicar("full", cartela, marks,
+        Array.from({ length: 25 }, (_, i) => i));
+      if (ganhou) {
+        // Bingo total encerra para todos (a regra do banco só permite
+        // encerrar assim quem acabou de registrar a cartela cheia).
+        await salaRef().child("meta").update({ status: "finished", finishedAt: agora() });
+      }
+    }
+  }
+
+  async function reivindicar(tipo, cartela, marks, casas) {
+    const ref = salaRef().child("winners/" + tipo);
+    const dados = {
+      uid, name: meuNome, at: Date.now(),
+      detalhe: L.detalheReivindicacao(cartela, marks, casas)
+    };
+    const res = await ref.transaction(atual => (atual === null ? dados : undefined));
+    return res.committed;
+  }
+
+  // ---------- desenho da tela ----------
+  function render() {
+    if (!estado || !estado.meta) return;
+    const meta = estado.meta;
+    souHost = meta.hostUid === uid;
+
+    if (rodadaVista !== meta.rodada) {
+      rodadaVista = meta.rodada;
+      reivindicado = { linha: false, coluna: false, full: false };
+      // rodada nova no lobby: cartela nova (a antiga já não vale)
+      if (meta.status === "lobby" && rodadaVista > 1) {
+        euRef().update({ card: L.gerarCartela(), marks: null });
+      }
+    }
+
+    const rotulos = { lobby: "aguardando início", playing: "jogando ▶", finished: "encerrado 🏁" };
+    const selo = $("sala-status");
+    selo.textContent = rotulos[meta.status] || meta.status;
+    selo.className = "selo" + (meta.status === "playing" ? " jogando" : "");
+
+    $("painel-host").classList.toggle("hidden", !souHost);
+    $("btn-iniciar").classList.toggle("hidden", meta.status !== "lobby");
+    $("btn-encerrar").classList.toggle("hidden", meta.status !== "playing");
+    $("btn-nova-rodada").classList.toggle("hidden", meta.status !== "finished");
+
+    const winners = estado.winners || {};
+    const avisos = {
+      lobby: "Aguardando " + escapar(meta.hostName) + " iniciar. Sua cartela já está sorteada; ela trava quando a partida começar.",
+      playing: "Valendo! Marque ao ouvir na live. Linha e coluna só anunciam o primeiro — o jogo continua. Só a cartela cheia encerra.",
+      finished: winners.full
+        ? "🏆 BINGO! " + escapar(winners.full.name) + " fechou a cartela às " + hora(winners.full.at) + " e encerrou a partida."
+        : "Partida encerrada pelo anfitrião."
+    };
+    $("aviso-jogo").innerHTML = avisos[meta.status] || "";
+
+    renderCartela(meta);
+    renderJogadores(winners);
+    renderConquistas(winners);
+    anunciarNovidades(winners);
+  }
+
+  function renderCartela(meta) {
+    const eu = (estado.players || {})[uid] || {};
+    const cartela = eu.card || [];
+    const marks = eu.marks || {};
+    const grade = $("cartela");
+    grade.innerHTML = "";
+    for (let casa = 0; casa < 25; casa++) {
+      const div = document.createElement("div");
+      div.className = "casa" + (casa === 12 ? " livre marcada" : marks[casa] ? " marcada" : "");
+      if (meta.status !== "playing") div.classList.add("travada");
+      div.textContent = L.fraseDaCasa(cartela, casa);
+      if (marks[casa]) div.title = "Marcada às " + hora(marks[casa]);
+      div.addEventListener("click", () => tocarCasa(casa));
+      grade.appendChild(div);
+    }
+  }
+
+  function renderJogadores(winners) {
+    const players = estado.players || {};
+    const lista = $("jogadores");
+    lista.innerHTML = "";
+    let online = 0;
+    Object.entries(players)
+      .sort((a, b) => (a[1].joinedAt || 0) - (b[1].joinedAt || 0))
+      .forEach(([pid, p]) => {
+        if (p.online) online++;
+        const medalhas =
+          (winners.linha && winners.linha.uid === pid ? " 📏" : "") +
+          (winners.coluna && winners.coluna.uid === pid ? " 📊" : "") +
+          (winners.full && winners.full.uid === pid ? " 🏆" : "");
+        const li = document.createElement("li");
+        li.innerHTML = "<span><span class='ponto" + (p.online ? "" : " off") + "'>●</span> " +
+          escapar(p.name) + (pid === estado.meta.hostUid ? " 👑" : "") +
+          (pid === uid ? " (você)" : "") + "</span><span>" + medalhas + "</span>";
+        lista.appendChild(li);
+      });
+    $("qtd-online").textContent = online;
+  }
+
+  function renderConquistas(winners) {
+    const nomes = { linha: "📏 Linha", coluna: "📊 Coluna", full: "🏆 Cartela cheia (bingo!)" };
+    const caixa = $("conquistas");
+    const itens = ["linha", "coluna", "full"].filter(t => winners[t]);
+    if (!itens.length) {
+      caixa.innerHTML = "<p class='dica'>Ninguém ainda. Linha, coluna e cartela cheia valem medalha.</p>";
+      return;
+    }
+    caixa.innerHTML = itens.map(t => {
+      const w = winners[t];
+      const detalhe = (w.detalhe || []).map(d =>
+        "<li>" + escapar(d.frase) + (d.marcadaEm ? " — " + hora(d.marcadaEm) : "") + "</li>").join("");
+      return "<div class='conquista'><strong>" + nomes[t] + ": " + escapar(w.name) +
+        "</strong>às " + hora(w.at) +
+        "<details><summary>Conferir frases e horários</summary><ul>" + detalhe + "</ul></details></div>";
+    }).join("");
+  }
+
+  const vistos = {};
+  function anunciarNovidades(winners) {
+    const msgs = {
+      linha: w => "📏 " + w.name + " fez LINHA primeiro! O jogo continua…",
+      coluna: w => "📊 " + w.name + " fez COLUNA primeiro! O jogo continua…",
+      full: w => "🏆 BINGO! " + w.name + " fechou a cartela cheia!"
+    };
+    ["linha", "coluna", "full"].forEach(t => {
+      if (winners[t] && vistos[t] !== winners[t].at) {
+        if (vistos[t] !== undefined) banner(msgs[t](winners[t]));
+        vistos[t] = winners[t].at;
+      }
+      if (!winners[t]) vistos[t] = undefined;
+    });
+  }
+
+  // ---------- ligar botões ----------
+  $("btn-criar").addEventListener("click", criarSala);
+  $("btn-entrar").addEventListener("click", entrarSala);
+  $("btn-iniciar").addEventListener("click", iniciar);
+  $("btn-encerrar").addEventListener("click", encerrar);
+  $("btn-nova-rodada").addEventListener("click", novaRodada);
+  $("btn-copiar").addEventListener("click", async () => {
+    const link = location.origin + location.pathname + "?sala=" + sala;
+    try { await navigator.clipboard.writeText(link); banner("Link copiado! É só colar e mandar. 📋"); }
+    catch (e) { banner("Sala " + sala + " — " + link); }
+  });
+  $("btn-sair").addEventListener("click", async () => {
+    if (sala) { salaRef().off(); await euRef().child("online").set(false); }
+    location.href = location.pathname;
+  });
+  $("codigo").addEventListener("keydown", e => { if (e.key === "Enter") entrarSala(); });
+  $("nome").addEventListener("keydown", e => { if (e.key === "Enter") entrarSala(); });
+
+  // Link de convite ?sala=CODIGO: convidado vê SÓ nome + um botão enorme
+  // ENTRAR. Sem criar sala, sem código. Quem criou já entrou como jogador
+  // (com cartela) e anfitrião em criarSala() → entrarComoJogador().
+  const params = new URLSearchParams(location.search);
+  const salaDoLink = (params.get("sala") || "").toUpperCase();
+  if (L.codigoValido(salaDoLink)) {
+    $("codigo").value = salaDoLink;
+    $("campo-codigo").classList.add("hidden");
+    $("btn-criar").classList.add("hidden");
+    $("btn-entrar").textContent = "🚪 ENTRAR";
+    document.querySelector(".instrucao-grande").textContent =
+      "Você foi convidado! 🎉 Escreva seu nome e toque ENTRAR. 👇";
+  }
+  const nomeSalvo = localStorage.getItem("petit-nome");
+  if (nomeSalvo) $("nome").value = nomeSalvo;
+})();

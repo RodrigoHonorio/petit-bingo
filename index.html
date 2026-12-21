@@ -1,56 +1,80 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Petit Bingo - Multiplayer</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Petit Bingo — o jogo de soma não zero</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
 </head>
 <body>
+<header class="topo">
+  <div class="logo">PETIT <span>BINGO</span></div>
+  <p class="slogan">o jogo de soma não zero</p>
+</header>
 
-    <div id="overlay-anim" class="overlay-win hidden"></div>
+<main>
+  <!-- Entrada -->
+  <section id="tela-entrada" class="cartao entrada-simples">
+    <p class="instrucao-grande">Escreva seu nome e toque num botão. 👇</p>
+    <label class="sr-only" for="nome">Seu nome</label>
+    <input id="nome" maxlength="24" placeholder="Seu nome" autocomplete="nickname">
+    <button id="btn-criar" class="botao-enorme criar">🎲 CRIAR SALA</button>
+    <button id="btn-entrar" class="botao-enorme entrar">🚪 ENTRAR</button>
+    <div id="campo-codigo" class="hidden">
+      <label class="sr-only" for="codigo">Código da sala</label>
+      <input id="codigo" maxlength="6" placeholder="CÓDIGO DA SALA" autocapitalize="characters">
+    </div>
+    <p id="erro-entrada" class="erro" role="alert"></p>
+  </section>
 
-    <div id="waiting-screen" class="overlay-login">
-        <div class="login-box">
-            <img src="logo.jpg" alt="Logo" style="height:60px; margin-bottom:20px;">
-            <h2>Aguardando o Administrador...</h2>
-            <p style="color:#f1c40f; margin-top:10px;">O episódio ainda não começou.</p>
-        </div>
+  <!-- Jogo -->
+  <section id="tela-jogo" class="hidden">
+    <div class="barra-sala cartao">
+      <div>
+        <span class="rotulo">Sala</span>
+        <strong id="sala-codigo">------</strong>
+        <span id="sala-status" class="selo">aguardando</span>
+      </div>
+      <div class="acoes-sala">
+        <button id="btn-copiar">📋 Copiar link</button>
+        <a id="btn-whatsapp" class="botao-whatsapp" target="_blank" rel="noopener">💬 WhatsApp</a>
+        <button id="btn-sair">Sair</button>
+      </div>
     </div>
 
-    <div id="login-screen" class="overlay-login hidden">
-        <div class="login-box">
-            <img src="logo.jpg" alt="Logo" style="height: 60px; margin-bottom: 20px;">
-            <h2>Quem é você?</h2>
-            <input type="text" id="username-input" placeholder="Seu nome ou apelido">
-            <button onclick="entrarNoJogo()" class="btn-entrar">ENTRAR NO BINGO</button>
-        </div>
+    <div id="painel-host" class="cartao hidden">
+      <h2>Você é o anfitrião 👑</h2>
+      <p id="host-dica">Você também joga, com sua cartela abaixo. 👇 Mande o link pra galera e, quando todo mundo entrar, inicie a partida.</p>
+      <div class="acoes-sala">
+        <button id="btn-iniciar" class="primario">▶ Iniciar partida</button>
+        <button id="btn-nova-rodada" class="hidden">↻ Nova rodada</button>
+        <button id="btn-encerrar" class="perigo hidden">■ Encerrar</button>
+      </div>
     </div>
 
-    <div class="main-layout hidden" id="main-content">
-        <div class="main-container">
-            <header>
-                <div class="logo-top-bar"><img src="logo.jpg" alt="Logo" class="small-logo"></div>
-                <div class="bingo-header">
-                    <img src="tanguy_felis.png" alt="Tanguy" class="professor-pic">
-                    <div class="bingo-title-container">
-                        <img src="petit_bingo.jpg" alt="Petit Bingo" class="bingo-title-img">
-                        <p class="bingo-subtitle">O JOGO DE SOMA NÃO ZERO</p>
-                    </div>
-                    <img src="daniel_feliz.png" alt="Daniel" class="professor-pic">
-                </div>
-            </header>
-            <div id="cartela-container"></div>
-        </div>
-
-        <aside class="sidebar">
-            <h3>Online agora</h3>
-            <ul id="users-list"></ul>
-        </aside>
+    <div class="layout">
+      <div class="cartao principal">
+        <p id="aviso-jogo" class="aviso"></p>
+        <div id="cartela" class="grade" aria-label="Sua cartela"></div>
+        <p class="dica">Ouviu a frase na live? Toque na casa para marcar. Cada marca guarda o horário, e quem ganhar mostra as frases e os horários para todo mundo conferir.</p>
+      </div>
+      <aside class="cartao lateral">
+        <h2>Na sala (<span id="qtd-online">0</span>)</h2>
+        <ul id="jogadores"></ul>
+        <h2>🏆 Conquistas</h2>
+        <div id="conquistas"><p class="dica">Ninguém ainda. Linha, coluna e cartela cheia valem medalha.</p></div>
+      </aside>
     </div>
+  </section>
+</main>
 
-    <script src="script.js"></script>
+<div id="banner" class="banner hidden" role="status"></div>
+<footer>Feito por petiteiros, para petiteiros.</footer>
+
+<script src="logic.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

@@ -1,0 +1,33 @@
+{
+  "rules": {
+    "rooms": {
+      "$code": {
+        ".read": "auth != null",
+        "meta": {
+          ".write": "auth != null && ( (!data.exists() && newData.child('hostUid').val() === auth.uid) || (data.exists() && data.child('hostUid').val() === auth.uid) || (data.exists() && newData.child('status').val() === 'finished' && root.child('rooms').child($code).child('winners').child('full').child('uid').val() === auth.uid && newData.child('hostUid').val() === data.child('hostUid').val()) )",
+          "status": { ".validate": "newData.val() === 'lobby' || newData.val() === 'playing' || newData.val() === 'finished'" },
+          "$other": { ".validate": true }
+        },
+        "players": {
+          "$uid": {
+            ".write": "auth != null && ( auth.uid === $uid || root.child('rooms').child($code).child('meta').child('hostUid').val() === auth.uid )",
+            "card": {
+              ".validate": "root.child('rooms').child($code).child('meta').child('status').val() !== 'playing' || !data.exists()"
+            },
+            "marks": {
+              "$casa": {
+                ".validate": "!newData.exists() || (newData.isNumber() && newData.val() <= now && newData.val() >= now - 120000)"
+              }
+            },
+            "$other": { ".validate": true }
+          }
+        },
+        "winners": {
+          "$tipo": {
+            ".write": "auth != null && ( (!data.exists() && newData.child('uid').val() === auth.uid) || root.child('rooms').child($code).child('meta').child('hostUid').val() === auth.uid )"
+          }
+        }
+      }
+    }
+  }
+}
