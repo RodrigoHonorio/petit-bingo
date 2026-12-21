@@ -248,6 +248,7 @@
     renderCartela(meta);
     renderJogadores(winners);
     renderConquistas(winners);
+    renderFestaFinal(winners);
     anunciarNovidades(winners);
   }
 
@@ -308,7 +309,49 @@
     }).join("");
   }
 
-  const vistos = {};
+  // Festa pequena (linha/coluna): fogos + dupla sorrindo, SEM bloquear:
+  // pointer-events:none no CSS, some sozinha, cartela segue clicável.
+  function festaPequena(texto) {
+    $("festa-texto").textContent = texto;
+    const fogos = $("fogos"); fogos.innerHTML = "";
+    const cores = ["#b91c1c", "#d97706", "#1f9d55", "#2563eb", "#db2777"];
+    for (let i = 0; i < 42; i++) {
+      const f = document.createElement("i");
+      f.style.left = (8 + Math.random() * 84) + "vw";
+      f.style.background = cores[i % cores.length];
+      f.style.setProperty("--dx", (Math.random() * 180 - 90) + "px");
+      f.style.setProperty("--dy", -(90 + Math.random() * 190) + "px");
+      f.style.animationDelay = (Math.random() * 0.45) + "s";
+      fogos.appendChild(f);
+    }
+    const caixa = $("festa-pequena");
+    caixa.classList.remove("hidden");
+    clearTimeout(festaPequena._t);
+    festaPequena._t = setTimeout(() => caixa.classList.add("hidden"), 4600);
+  }
+
+  // Festa final (cartela cheia): mesma tela para todos, dupla bem grande
+  // parabenizando o nick + ranking de todos ao lado.
+  let finalFechadaEm = null;
+  function renderFestaFinal(winners) {
+    const caixa = $("festa-final");
+    if (!winners.full || finalFechadaEm === winners.full.at) {
+      caixa.classList.add("hidden"); return;
+    }
+    const nick = winners.full.name || "?";
+    $("balao-daniel").textContent = "Parabéns, " + nick + "! Cartela cheia, vejam vocês… 🎉";
+    $("balao-tanguy").textContent = "Meu caro " + nick + ", isso é geopolítica pura: soma não zero! 🏆";
+    const medalha = { linha: "📏 linha", coluna: "📊 coluna", full: "🏆 bingo" };
+    $("ranking").innerHTML = L.ranking(estado.players, winners).map((r, i) =>
+      "<li>" + (i === 0 ? "👑 " : "") + escapar(r.name) +
+      (r.uid === uid ? " (você)" : "") +
+      " <small>" + r.marcadas + " casas" +
+      (r.medalhas.length ? " · " + r.medalhas.map(m => medalha[m]).join(" · ") : "") +
+      "</small></li>").join("");
+    caixa.classList.remove("hidden");
+  }
+
+  const vistos = {}; let vistosProntos = false;
   function anunciarNovidades(winners) {
     const msgs = {
       linha: w => "📏 " + w.name + " fez LINHA primeiro! O jogo continua…",
@@ -317,11 +360,15 @@
     };
     ["linha", "coluna", "full"].forEach(t => {
       if (winners[t] && vistos[t] !== winners[t].at) {
-        if (vistos[t] !== undefined) banner(msgs[t](winners[t]));
+        if (vistosProntos) {
+          if (t === "full") banner(msgs[t](winners[t]));
+          else festaPequena(msgs[t](winners[t]) + " ,");
+        }
         vistos[t] = winners[t].at;
       }
-      if (!winners[t]) vistos[t] = undefined;
+      if (!winners[t]) { vistos[t] = undefined; if (t === "full") finalFechadaEm = null; }
     });
+    vistosProntos = true;
   }
 
   // ---------- ligar botões ----------
@@ -335,6 +382,13 @@
     try { await navigator.clipboard.writeText(link); banner("Link copiado! É só colar e mandar. 📋"); }
     catch (e) { banner("Sala " + sala + " — " + link); }
   });
+  $("btn-fechar-final").addEventListener("click", () => {
+    const w = (estado && estado.winners) || {};
+    if (w.full) finalFechadaEm = w.full.at;
+    $("festa-final").classList.add("hidden");
+  });
+  $("btn-loja").addEventListener("click", () =>
+    $("loja-16bits").classList.toggle("recolhido"));
   $("btn-sair").addEventListener("click", async () => {
     if (sala) { salaRef().off(); await euRef().child("online").set(false); }
     location.href = location.pathname;

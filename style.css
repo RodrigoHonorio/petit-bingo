@@ -89,3 +89,44 @@ footer{text-align:center;color:var(--cinza);padding:0 16px 26px;font-size:.9rem}
 h1,h2,.instrucao-grande{font-family:Georgia,"Times New Roman",serif}
 .botao-enorme.criar{background:var(--vermelho-jornal)}
 .casa.marcada{background:#fde68a;border-color:var(--amarelo)}
+
+/* --- festas + 16 Bits --- */
+body{padding-bottom:118px}
+.festa-pequena{position:fixed;inset:auto 0 0 0;z-index:60;pointer-events:none;display:flex;justify-content:center;padding:0 10px 14px}
+.festa-caixa{position:relative;display:flex;align-items:center;gap:10px;background:#fffdf6;border:3px solid var(--vermelho-jornal);border-radius:999px;padding:8px 18px 8px 10px;box-shadow:0 14px 40px rgba(61,44,24,.35);animation:festa-pop .35s ease-out;max-width:94vw}
+.festa-caixa img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--borda)}
+.festa-caixa p{margin:0;font-weight:900;font-family:Georgia,serif;font-size:clamp(.95rem,3.4vw,1.25rem);text-align:center}
+.virgula{font-family:Georgia,serif;font-size:2.6rem;line-height:.5;color:var(--vermelho-jornal);animation:virgula-pula .5s ease-in-out 6 alternate}
+@keyframes festa-pop{from{transform:translateY(30px) scale(.9);opacity:0}to{transform:none;opacity:1}}
+@keyframes virgula-pula{from{transform:translateY(0) rotate(-8deg)}to{transform:translateY(-10px) rotate(8deg)}}
+.fogos{position:absolute;inset:auto 0 0 0;height:0}
+.fogos i{position:absolute;bottom:70px;width:7px;height:7px;border-radius:50%;animation:fogo 1.4s ease-out forwards}
+@keyframes fogo{0%{transform:translate(0,0);opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+.festa-final{position:fixed;inset:0;z-index:80;background:rgba(61,44,24,.72);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
+.final-caixa{background:var(--fundo2);border:4px double var(--tinta);border-radius:22px;max-width:900px;width:100%;display:grid;grid-template-columns:1.25fr 1fr;gap:18px;padding:22px;box-shadow:0 24px 70px rgba(0,0,0,.5);animation:festa-pop .4s ease-out}
+.final-dupla{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:end}
+.final-dupla figure{margin:0;text-align:center}
+.final-dupla img{width:100%;max-width:240px;aspect-ratio:1;object-fit:cover;border-radius:50%;border:4px solid var(--vermelho-jornal);background:#fffdf6;animation:comemora .55s ease-in-out 8 alternate}
+.final-dupla figcaption{font-family:Georgia,serif;font-weight:900;margin-top:6px}
+@keyframes comemora{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-12px) rotate(2deg)}}
+.balao{position:relative;background:#fffdf6;border:2px solid var(--tinta);border-radius:16px;padding:10px 12px;font-weight:800;font-family:Georgia,serif;min-height:64px;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.balao::after{content:"";position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);border:6px solid transparent;border-top:8px solid var(--tinta)}
+.final-ranking h2{font-size:clamp(1.8rem,5vw,2.6rem);color:var(--vermelho-jornal);margin:0 0 10px}
+#ranking{margin:0 0 16px;padding-left:1.6em;font-size:1.05rem}
+#ranking li{padding:7px 4px;border-bottom:1px solid var(--borda)}
+#ranking li:first-child{font-weight:900;font-size:1.2rem;background:#fff3d6;border-radius:10px}
+#ranking small{color:var(--cinza)}
+.loja-16bits{position:fixed;left:10px;bottom:10px;z-index:70;display:flex;align-items:flex-end;gap:6px}
+#btn-loja{width:38px;height:38px;padding:0;border-radius:50%;background:#111827;color:#fff;border:2px solid #fff;font-weight:900;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.loja-cartao{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:2px solid #111827;border-radius:14px;padding:6px;text-decoration:none;color:#111827;font-weight:900;font-size:.68rem;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+.loja-logo{width:58px;height:58px;object-fit:contain}
+.loja-qr{width:64px;height:64px;background:#fff}
+.loja-16bits.recolhido .loja-cartao{display:none}
+@media(max-width:760px){
+  .final-caixa{grid-template-columns:1fr;padding:16px}
+  .final-dupla img{max-width:150px}
+  .balao{min-height:52px;font-size:.9rem}
+  .loja-logo{width:42px;height:42px}.loja-qr{width:48px;height:48px}
+  .festa-caixa img{width:40px;height:40px}
+}
+@media(prefers-reduced-motion:reduce){.festa-caixa,.final-caixa,.final-dupla img,.virgula,.fogos i{animation:none}}

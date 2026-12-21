@@ -37,4 +37,15 @@ for (let i = 0; i < 200; i++) assert.ok(L.codigoValido(L.gerarCodigoSala()));
 assert.ok(!L.codigoValido("ABC12"));
 assert.ok(!L.codigoValido("ABC120")); // 0 fora do alfabeto
 
+// ranking: vencedor > linha/coluna > mais marcas; desempate por tempo
+const rk = L.ranking({
+  a:{name:"Ana",joinedAt:1,marks:{0:10,1:20}},
+  b:{name:"Beto",joinedAt:2,marks:{0:10,1:20,2:30,3:40,4:50}},
+  c:{name:"Cida",joinedAt:3,marks:{0:10,1:20,2:30}},
+  d:{name:"Duda",joinedAt:4,marks:{0:5,1:6,2:7,3:8,4:9,5:10,6:11}}
+},{ linha:{uid:"b",at:100}, coluna:{uid:"c",at:90}, full:{uid:"a",at:200} });
+assert.deepStrictEqual(rk.map(x=>x.uid), ["a","b","c","d"]);
+assert.strictEqual(rk[0].pontos, 1020);
+assert.deepStrictEqual(L.ranking({}, {}), []);
+
 console.log("OK — todos os testes passaram");

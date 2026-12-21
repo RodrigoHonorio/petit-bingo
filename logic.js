@@ -60,7 +60,26 @@
     return typeof c === "string" && /^[A-HJ-KM-NP-Z2-9]{6}$/.test(c.toUpperCase());
   }
 
-  const api = { FRASES, gerarCartela, conferir, fraseDaCasa, detalheReivindicacao, gerarCodigoSala, codigoValido };
+  // Ranking final: cartela cheia > linha/coluna > casas marcadas;
+  // desempate: conquista mais cedo, depois última marca mais cedo.
+  function ranking(players, winners) {
+    players = players || {}; winners = winners || {};
+    return Object.entries(players).map(([uid, p]) => {
+      const marks = p.marks || {};
+      const tempos = Object.values(marks).filter(t => typeof t === "number");
+      const medalhas = ["linha", "coluna", "full"].filter(t => winners[t] && winners[t].uid === uid);
+      const pontos = (medalhas.includes("full") ? 1000 : 0) +
+        (medalhas.includes("linha") ? 300 : 0) + (medalhas.includes("coluna") ? 300 : 0) +
+        tempos.length * 10;
+      const conquistaEm = medalhas.length ? Math.min(...medalhas.map(t => winners[t].at || Infinity)) : Infinity;
+      return { uid, name: p.name || "?", marcadas: tempos.length, medalhas, pontos,
+        conquistaEm, ultimaMarca: tempos.length ? Math.max(...tempos) : Infinity,
+        joinedAt: p.joinedAt || Infinity };
+    }).sort((a, b) => b.pontos - a.pontos || a.conquistaEm - b.conquistaEm ||
+      a.ultimaMarca - b.ultimaMarca || a.joinedAt - b.joinedAt);
+  }
+
+  const api = { FRASES, gerarCartela, conferir, fraseDaCasa, detalheReivindicacao, gerarCodigoSala, codigoValido, ranking };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.PetitLogic = api;
 })(typeof window !== "undefined" ? window : globalThis);
