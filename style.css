@@ -130,3 +130,5 @@ body{padding-bottom:118px}
   .festa-caixa img{width:40px;height:40px}
 }
 @media(prefers-reduced-motion:reduce){.festa-caixa,.final-caixa,.final-dupla img,.virgula,.fogos i{animation:none}}
+
+.sala-ativa-info{font-family:Georgia,serif;font-weight:900;font-size:clamp(1.05rem,4vw,1.35rem);background:#fff3d6;border:2px solid var(--amarelo);border-radius:14px;padding:12px;margin:0 0 14px}

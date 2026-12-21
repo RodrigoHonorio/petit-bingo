@@ -26,6 +26,7 @@
   let ultimaMarca = 0;
   let reivindicado = { linha: false, coluna: false, full: false };
   let rodadaVista = null;
+  let ativa = null; // sala ativa global (/activeRoom)
 
   const salaRef = () => db.ref("rooms/" + sala);
   const euRef = () => db.ref("rooms/" + sala + "/players/" + uid);
@@ -62,6 +63,49 @@
     return true;
   }
 
+  const ativaRef = () => db.ref("activeRoom");
+  // Reivindica a sala ativa global (transação: só um ganha a corrida).
+  // Só toma o lugar se não houver sala, se a anterior terminou
+  // (cartela cheia/host encerrou) ou se for muito antiga (>24h).
+  async function reivindicarAtiva(codigo) {
+    const dados = { code: codigo, hostUid: uid, hostName: meuNome,
+      status: "lobby", createdAt: Date.now() };
+    const res = await ativaRef().transaction(atual =>
+      (!atual || !L.salaAtivaValida(atual, Date.now())) ? dados : undefined);
+    return res.committed;
+  }
+  async function atualizarAtiva(status) {
+    try {
+      await ativaRef().transaction(atual =>
+        (atual && atual.code === sala) ? Object.assign({}, atual, { status }) : undefined);
+    } catch (e) { /* sala segue mesmo se o espelho falhar */ }
+  }
+
+  // Página inicial: havendo sala ativa, some o CRIAR SALA e todo mundo
+  // entra direto nela (só nome + ENTRAR). Volta ao normal quando alguém
+  // fecha a cartela cheia (ou host encerra / sala passa de 24h).
+  function atualizarEntrada() {
+    if (sala) return; // já estou numa sala
+    const params = new URLSearchParams(location.search);
+    if (L.codigoValido((params.get("sala") || "").toUpperCase())) return; // link direto manda
+    const info = $("sala-ativa-info");
+    if (L.salaAtivaValida(ativa, Date.now())) {
+      $("btn-criar").classList.add("hidden");
+      $("campo-codigo").classList.add("hidden");
+      $("codigo").value = ativa.code;
+      $("btn-entrar").textContent = "🚪 ENTRAR";
+      $("instrucao-entrada").textContent = "Escreva seu nome e toque ENTRAR. 👇";
+      info.textContent = "🎲 Sala de " + (ativa.hostName || "alguém") +
+        (ativa.status === "playing" ? " — partida rolando!" : " — aguardando começar.");
+      info.classList.remove("hidden");
+    } else {
+      $("btn-criar").classList.remove("hidden");
+      if ($("codigo").value && ativa && $("codigo").value === ativa.code) $("codigo").value = "";
+      $("instrucao-entrada").textContent = "Escreva seu nome e toque num botão. 👇";
+      info.classList.add("hidden");
+    }
+  }
+
   async function criarSala() {
     if (!nomeValido()) return;
     erro(""); $("btn-criar").disabled = true;
@@ -72,11 +116,21 @@
         const ref = db.ref("rooms/" + codigo);
         const existente = await ref.child("meta").once("value");
         if (existente.exists()) continue;
+        if (!(await reivindicarAtiva(codigo))) {
+          erro("Já existe uma sala ativa — é só escrever seu nome e tocar ENTRAR. 👇");
+          atualizarEntrada();
+          return;
+        }
         sala = codigo; souHost = true;
-        await ref.child("meta").set({
-          hostUid: uid, hostName: meuNome, status: "lobby",
-          rodada: 1, createdAt: agora()
-        });
+        try {
+          await ref.child("meta").set({
+            hostUid: uid, hostName: meuNome, status: "lobby",
+            rodada: 1, createdAt: agora()
+          });
+        } catch (e) {
+          await ativaRef().transaction(a => (a && a.code === codigo ? null : undefined));
+          sala = null; throw e;
+        }
         await entrarComoJogador();
         return;
       }
@@ -134,9 +188,11 @@
   // ---------- ações do anfitrião ----------
   async function iniciar() {
     await salaRef().child("meta").update({ status: "playing", startedAt: agora() });
+    atualizarAtiva("playing");
   }
   async function encerrar() {
     await salaRef().child("meta").update({ status: "finished", finishedAt: agora() });
+    atualizarAtiva("finished"); // host encerrou: libera criar sala de novo
   }
   async function novaRodada() {
     // Limpa conquistas e marcas de todos e volta ao lobby; cada jogador
@@ -148,6 +204,10 @@
     updates["winners"] = null;
     Object.keys(estado.players || {}).forEach(p => { updates["players/" + p + "/marks"] = null; });
     await salaRef().update(updates);
+    // Nova rodada tenta voltar a ser a sala ativa (se ninguém criou outra).
+    if (!(await reivindicarAtiva(sala))) {
+      banner("Outra sala já está ativa — quem chegar agora entra nela.");
+    }
   }
 
   // ---------- marcar / reivindicar ----------
@@ -196,6 +256,7 @@
         // Bingo total encerra para todos (a regra do banco só permite
         // encerrar assim quem acabou de registrar a cartela cheia).
         await salaRef().child("meta").update({ status: "finished", finishedAt: agora() });
+        atualizarAtiva("finished"); // cartela cheia: CRIAR SALA volta na inicial
       }
     }
   }
@@ -411,4 +472,9 @@
   }
   const nomeSalvo = localStorage.getItem("petit-nome");
   if (nomeSalvo) $("nome").value = nomeSalvo;
+  // Escuta a sala ativa global para montar a página inicial.
+  garantirLogin().then(() => {
+    ativaRef().on("value", snap => { ativa = snap.val(); atualizarEntrada(); });
+    setInterval(atualizarEntrada, 60000); // libera sozinho se passar de 24h
+  }).catch(() => { /* sem login anônimo, mantém CRIAR/ENTRAR como antes */ });
 })();

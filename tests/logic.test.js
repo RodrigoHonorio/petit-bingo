@@ -48,4 +48,13 @@ assert.deepStrictEqual(rk.map(x=>x.uid), ["a","b","c","d"]);
 assert.strictEqual(rk[0].pontos, 1020);
 assert.deepStrictEqual(L.ranking({}, {}), []);
 
+// sala ativa: vale em lobby/jogando; libera só ao terminar ou >24h
+const t0 = 1000000000000;
+assert.ok(L.salaAtivaValida({code:"ABC234",status:"lobby",createdAt:t0}, t0+3600000));
+assert.ok(L.salaAtivaValida({code:"ABC234",status:"playing",createdAt:t0}, t0+23*3600000));
+assert.ok(!L.salaAtivaValida({code:"ABC234",status:"finished",createdAt:t0}, t0+1000));
+assert.ok(!L.salaAtivaValida({code:"ABC234",status:"playing",createdAt:t0}, t0+25*3600000));
+assert.ok(!L.salaAtivaValida(null, t0));
+assert.ok(!L.salaAtivaValida({code:"x",status:"lobby",createdAt:t0}, t0));
+
 console.log("OK — todos os testes passaram");

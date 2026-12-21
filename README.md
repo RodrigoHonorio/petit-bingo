@@ -61,3 +61,18 @@ repo; quem protege os dados são as regras acima, não a chave.
 - Link `?sala=CODIGO` preenche o código e esconde o campo: convidado só escreve o nome e toca ENTRAR.
 - Sem link, tocar ENTRAR revela o campo do código.
 - Na sala: botão Copiar link (só o link) e botão WhatsApp com convite pronto.
+
+## Festa, ranking, 16 Bits e sala ativa (21/12/2026)
+- Linha/coluna: fogos + Daniel/Tanguy sorrindo + vírgula, overlay pequeno
+  que não bloqueia a cartela e some sozinho (~4,6 s); o jogo continua.
+- Cartela cheia: tela final igual para todos, dupla bem grande com balões
+  parabenizando o nick, ranking ao lado (vencedor > linha/coluna > casas
+  marcadas; desempate por tempo). Botão para fechar e ver a cartela.
+- Canto inferior esquerdo: logo 16 Bits + QR clicável para
+  instagram.com/16bits.shop (recolhível no botão "16").
+- **Sala ativa global** (`/activeRoom`): criada uma sala, a página inicial
+  esconde o CRIAR SALA, mostra "Sala de <anfitrião>" e todo mundo entra
+  direto com nome + ENTRAR. O CRIAR SALA só volta quando alguém fecha a
+  cartela cheia (ou o anfitrião encerra, ou a sala passa de 24 h — trava
+  de segurança). Corrida de criação resolvida por transação no Firebase.
+  Requer as regras atualizadas de `database.rules.json` publicadas.

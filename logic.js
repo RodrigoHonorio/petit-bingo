@@ -79,7 +79,17 @@
       a.ultimaMarca - b.ultimaMarca || a.joinedAt - b.joinedAt);
   }
 
-  const api = { FRASES, gerarCartela, conferir, fraseDaCasa, detalheReivindicacao, gerarCodigoSala, codigoValido, ranking };
+  // Sala ativa global: só libera quando alguém fecha a cartela cheia
+  // (status finished) ou, por segurança, se for muito antiga (>24h).
+  const SALA_ATIVA_MAX_MS = 24 * 60 * 60 * 1000;
+  function salaAtivaValida(ativa, agoraMs) {
+    if (!ativa || !codigoValido(ativa.code || "")) return false;
+    if (ativa.status !== "lobby" && ativa.status !== "playing") return false;
+    const criada = ativa.createdAt || 0;
+    return (agoraMs || Date.now()) - criada < SALA_ATIVA_MAX_MS;
+  }
+
+  const api = { FRASES, gerarCartela, conferir, fraseDaCasa, detalheReivindicacao, gerarCodigoSala, codigoValido, ranking, salaAtivaValida, SALA_ATIVA_MAX_MS };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.PetitLogic = api;
 })(typeof window !== "undefined" ? window : globalThis);
