@@ -429,7 +429,7 @@
     ["linha", "coluna", "full"].forEach(t => {
       if (winners[t] && vistos[t] !== winners[t].at) {
         if (vistosProntos) {
-          if (t === "full") banner(msgs[t](winners[t]));
+          if (t === "full") { $("festa-pequena").classList.add("hidden"); banner(msgs[t](winners[t])); }
           else festaPequena(msgs[t](winners[t]) + " ,");
         }
         vistos[t] = winners[t].at;
@@ -506,7 +506,7 @@
   $("btn-sair").addEventListener("click", sairDaSala);
   $("btn-sair-final").addEventListener("click", sairDaSala);
   $("btn-jogar-denovo").addEventListener("click", async () => {
-    if (souHost) { await novaRodada(); $("festa-final").classList.add("hidden"); }
+    if (souHost) { const w=(estado&&estado.winners)||{}; if(w.full) finalFechadaEm=w.full.at; $("festa-final").classList.add("hidden"); $("festa-pequena").classList.add("hidden"); await novaRodada(); }
     else banner("Fica na sala, amor da galera: o anfitrião já pode começar outra rodada. 🎲");
   });
   $("codigo").addEventListener("keydown", e => { if (e.key === "Enter") $("btn-entrar").click(); });
