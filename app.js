@@ -201,7 +201,7 @@
     updates["meta/status"] = "lobby";
     updates["meta/rodada"] = (estado.meta.rodada || 1) + 1;
     updates["meta/startedAt"] = null;
-    updates["winners"] = null;
+    ["linha","coluna","full"].forEach(t=>{updates["winners/"+t]=null;});
     Object.keys(estado.players || {}).forEach(p => { updates["players/" + p + "/marks"] = null; });
     await salaRef().update(updates);
     // Nova rodada tenta voltar a ser a sala ativa (se ninguém criou outra).
