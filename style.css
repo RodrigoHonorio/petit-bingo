@@ -141,3 +141,19 @@ body{padding-bottom:118px}
 .honesto-x{position:absolute;top:10px;right:10px;width:42px;height:42px;padding:0;border-radius:50%;font-size:1.15rem;background:#fffdf6}
 .honesto-dupla{margin:0 0 6px}
 .honesto-caixa p{font-family:Georgia,serif;font-size:1.12rem;line-height:1.55;margin:8px 0 18px}
+
+/* celular primeiro */
+html,body{overflow-x:hidden}
+.casa.quase{animation:quase-pisca 1s ease-in-out infinite alternate;border-color:var(--vermelho-jornal)}
+@keyframes quase-pisca{from{box-shadow:0 0 0 0 rgba(185,28,28,.0)}to{box-shadow:0 0 0 4px rgba(185,28,28,.35);background:#fff1f2}}
+@media(max-width:520px){
+ body{padding-bottom:132px}
+ .topo{padding:14px 10px 6px}.logo-img{width:58px;height:58px}.logo{font-size:2rem}.dupla img{width:44px;height:44px}.slogan{font-size:.9rem}
+ main{padding:10px 8px 18px}.cartao{padding:12px;border-radius:14px}
+ .grade{gap:4px}.casa{padding:2px;border-radius:8px;font-size:clamp(.58rem,2.7vw,.78rem);line-height:1.08;min-height:62px}
+ button{min-height:48px}.botao-enorme{min-height:68px;padding:18px 10px}
+ .barra-sala{align-items:flex-start}.acoes-sala button{flex:1}
+ .final-caixa{padding:12px;max-height:94dvh;overflow:auto}.final-dupla img{max-width:118px}
+ .loja-16bits{left:6px;bottom:6px}.loja-logo{width:36px;height:36px}.loja-qr{width:44px;height:44px}
+ .honesto-caixa{padding:18px 14px;max-height:94dvh;overflow:auto}
+}

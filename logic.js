@@ -1,6 +1,41 @@
 // Lógica pura do Petit Bingo (testável, sem Firebase/DOM)
 (function (root) {
-  const FRASES = ["Mundo incerto e pantanoso","Daniel Sousa com S","Meu caro Tanguy Baghdadi","Estreito de Ormuz","Geleia da Shakira","Batalha de Aljubarrota","Tarifado em 15%","Inteligência e irreverência","Doses diárias","Tome nota","Pois é, vejam vocês...","O fato é que...","Do ponto de vista econômico","Até a próxima, tchau tchau!","Cenário em ebulição","Xadrez mundial","Tabuleiro geopolítico","Zonas de influência","Soft power","Realpolitik","Status quo","Jogo de soma zero","Multilateralismo","Escalada de tensões","Sanções econômicas","Ordem internacional","Atolero","Guerra por procuração","Interesses estratégicos","Vácuo de poder","A conta não fecha","Inelástico a preço","Déficit fiscal","Mercado financeiro","Commodities","Inflação","PIB per capita","Investimento Estrangeiro Direto","Casa Branca","Kremlin","Pequim","Donald Trump sendo Trump","Brites de Almeida","Dom Sebastião","Petit Cursos","Apoie o Petit Journal","Petiteiros","Análise artesanal","Geopolítica pura","Narrativas"];
+  // Banco revisado localmente em 21/12/2026 (NÃO publicar sem liberação):
+  // abertura/fecho prováveis + conectores frequentes + temas recorrentes
+  // elaborados + piadas internas. Fora: palavras genéricas soltas
+  // ("Inflação", "Kremlin", "Narrativas"...) e itens datados demais.
+  const FRASES = [
+    // Abertura, apresentação e fecho (quase toda live)
+    "Inteligência e irreverência em doses diárias","Olá gente, bem-vindos, bem-vindas",
+    "A dupla que você conhece de cor","Tanguy animado, contente, preparado",
+    "Revigorado, resiliente, retumbante","Descansado e tarifado","Brigadeiro de colher",
+    "Daniel Sousa, que é esse que vos fala","Ao longo dos próximos minutos",
+    "Principais acontecimentos internacionais","Como vai, professor? Vamos a isso?",
+    "Até a próxima, tchau tchau!",
+    // Conectores e jeitos de falar (frequentes, marcáveis)
+    "Pois é, vejam vocês...","O fato é que...","Tome nota","Meu caro Tanguy Baghdadi",
+    "Daniel Sousa com S","Do ponto de vista econômico","Quando a gente olha para isso",
+    "Não é exatamente uma coincidência","Isso muda bastante o cenário",
+    "A gente vai acompanhar de perto","Vamos repercutir esse assunto","Me chamou a atenção",
+    // Temas recorrentes, elaborados (não palavra solta)
+    "Mundo incerto e pantanoso","Cenário em ebulição","Tabuleiro geopolítico",
+    "Xadrez mundial","Zonas de influência","Jogo de soma zero","Vácuo de poder",
+    "Escalada de tensões","Guerra por procuração","Sanções econômicas",
+    "Ordem internacional","Interesses estratégicos","Soft power","Realpolitik",
+    "Status quo","Multilateralismo","Estreito de Ormuz","Washington diz que não",
+    "Moscou respondeu atravessado","Pequim reagiu com cautela","Donald Trump sendo Trump",
+    "A conta não fecha","Inelástico a preço","Déficit fiscal em discussão",
+    "Mercado financeiro em alerta","Preço internacional da commodity",
+    "Inflação pressionando os juros","PIB per capita em comparação",
+    // Casa, cursos e piadas internas
+    "Petit Cursos","Aula gratuita do Petit Journal","Apoie o Petit Journal",
+    "Análise artesanal","Geopolítica pura","Geleia da Shakira","Batalha de Aljubarrota",
+    "Brites de Almeida","Dom Sebastião vai voltar","Atolero","Tarifado, tarifado, muito tarifado",
+    "Na prateleira dos mais tarifados","Insônia do professor Bagdadi",
+    "Comunidade de amigos e amigas","Link na descrição do episódio",
+    "Canal de cortes do Petit Journal","Petit Invest de sexta-feira",
+    "Bate-papo número...","Live no YouTube do Petit Journal","Fuso horário bizarro"
+  ];
 
   function gerarCartela(rand) {
     rand = rand || Math.random;

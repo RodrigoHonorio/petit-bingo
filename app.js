@@ -322,6 +322,13 @@
     for (let casa = 0; casa < 25; casa++) {
       const div = document.createElement("div");
       div.className = "casa" + (casa === 12 ? " livre marcada" : marks[casa] ? " marcada" : "");
+      if (!marks[casa] && casa !== 12 && meta.status === "playing") {
+        const linha = Math.floor(casa / 5), coluna = casa % 5;
+        const conta = casas => casas.filter(c => c === 12 || marks[c]).length;
+        const naLinha = conta([0,1,2,3,4].map(c => linha * 5 + c));
+        const naColuna = conta([0,1,2,3,4].map(r => r * 5 + coluna));
+        if (naLinha === 3 || naColuna === 3) div.classList.add("quase");
+      }
       if (meta.status !== "playing") div.classList.add("travada");
       div.textContent = L.fraseDaCasa(cartela, casa);
       if (marks[casa]) div.title = "Marcada às " + hora(marks[casa]);
@@ -498,6 +505,10 @@
   }
   $("btn-sair").addEventListener("click", sairDaSala);
   $("btn-sair-final").addEventListener("click", sairDaSala);
+  $("btn-jogar-denovo").addEventListener("click", async () => {
+    if (souHost) { await novaRodada(); $("festa-final").classList.add("hidden"); }
+    else banner("Fica na sala, amor da galera: o anfitrião já pode começar outra rodada. 🎲");
+  });
   $("codigo").addEventListener("keydown", e => { if (e.key === "Enter") $("btn-entrar").click(); });
   $("nome").addEventListener("keydown", e => { if (e.key === "Enter") $("btn-entrar").click(); });
 

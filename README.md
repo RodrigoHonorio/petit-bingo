@@ -1,6 +1,6 @@
 # Petit Bingo (versão salas)
 
-Mesma lógica do original — cartela 5×5, 24 frases sorteadas das 50, centro
+Mesma lógica do original — cartela 5×5, 24 frases sorteadas das 72, centro
 livre, marcar ao ouvir na live — mas sem depender de um administrador fixo.
 
 ## Como funciona
@@ -76,3 +76,11 @@ repo; quem protege os dados são as regras acima, não a chave.
   cartela cheia (ou o anfitrião encerra, ou a sala passa de 24 h — trava
   de segurança). Corrida de criação resolvida por transação no Firebase.
   Requer as regras atualizadas de `database.rules.json` publicadas.
+
+## Frases revisadas — LOCAL, aguardando liberação (21/12/2026)
+- Banco ampliado de 50 para 72 a partir de transcrições públicas de duas
+  lives (Invest 138 e BP 1138): abertura/fecho, conectores frequentes,
+  temas recorrentes elaborados e piadas internas.
+- Retiradas palavras genéricas soltas e itens datados (ex.: "Inflação",
+  "Kremlin", "Pequim", "Narrativas", "Tarifado em 15%").
+- **Não publicar/commitar até RODRIGO liberar** (ele ainda está dando ideias).
