@@ -1,18 +1,18 @@
 :root{
-  --fundo:#071a33; --fundo2:#0b2a52; --cartao:#ffffff; --tinta:#12233d;
-  --amarelo:#f5c518; --amarelo2:#ffd94d; --verde:#1db954; --vermelho:#e5484d;
-  --cinza:#5b6b82; --borda:#d9e2ef; --raio:16px;
+  --fundo:#f7ead2; --fundo2:#fff7e8; --cartao:#fffdf6; --tinta:#3d2c18;
+  --amarelo:#e8a91c; --amarelo2:#f5c04a; --verde:#1f9d55; --vermelho:#c93b3b;
+  --cinza:#7a6a55; --borda:#e6d5b8; --raio:16px; --marrom:#5b4126;
 }
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tinta);
   background:radial-gradient(1200px 600px at 50% -10%,var(--fundo2),var(--fundo));min-height:100vh}
 .hidden{display:none!important}
-.topo{text-align:center;color:#fff;padding:28px 16px 8px}
+.topo{text-align:center;color:var(--marrom);padding:28px 16px 8px}
 .logo{font-size:clamp(2rem,6vw,3.2rem);font-weight:900;letter-spacing:.04em}
 .logo span{color:var(--amarelo)}
-.slogan{margin:2px 0 0;color:#bcd2f2;font-style:italic}
+.slogan{margin:2px 0 0;color:var(--cinza);font-style:italic}
 main{max-width:1080px;margin:0 auto;padding:18px 14px 30px}
-.cartao{background:var(--cartao);border-radius:var(--raio);padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.35);margin-bottom:16px}
+.cartao{background:var(--cartao);border:1px solid var(--borda);border-radius:var(--raio);padding:20px;box-shadow:0 10px 30px rgba(91,65,38,.18);margin-bottom:16px}
 h1{margin:0 0 14px;font-size:1.5rem} h2{margin:0 0 10px;font-size:1.1rem}
 label{display:block;font-weight:600;margin:10px 0}
 input{display:block;width:100%;margin-top:6px;padding:12px;border:2px solid var(--borda);border-radius:10px;font-size:1.05rem}
@@ -21,7 +21,7 @@ input:focus{outline:none;border-color:var(--amarelo)}
 .duas-colunas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
 .bloco{border:2px solid var(--borda);border-radius:var(--raio);padding:16px}
 .bloco p{color:var(--cinza)}
-button{cursor:pointer;border:2px solid var(--borda);background:#fff;color:var(--tinta);
+button{cursor:pointer;border:2px solid var(--borda);background:#fffdf6;color:var(--tinta);
   padding:11px 18px;border-radius:999px;font-weight:700;font-size:1rem;transition:transform .08s,background .15s}
 button:hover{transform:translateY(-1px)}
 button:disabled{opacity:.45;cursor:not-allowed;transform:none}
@@ -32,34 +32,34 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .barra-sala{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .rotulo{color:var(--cinza);font-weight:700;text-transform:uppercase;font-size:.8rem;letter-spacing:.1em}
 #sala-codigo{font-size:1.6rem;letter-spacing:.2em;margin:0 10px}
-.selo{background:var(--fundo2);color:#fff;border-radius:999px;padding:4px 12px;font-weight:700;font-size:.85rem}
+.selo{background:var(--marrom);color:#fff7e8;border-radius:999px;padding:4px 12px;font-weight:700;font-size:.85rem}
 .selo.jogando{background:var(--verde)}
 .acoes-sala{display:flex;gap:10px;flex-wrap:wrap}
 .acoes-sala .primario{width:auto}
 .layout{display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:start}
-.aviso{font-weight:700;color:var(--fundo2);min-height:1.3em;margin-top:0}
+.aviso{font-weight:700;color:var(--marrom);min-height:1.3em;margin-top:0}
 .grade{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .casa{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;text-align:center;
-  padding:6px;border:2px solid var(--borda);border-radius:12px;background:#f4f8ff;
+  padding:6px;border:2px solid var(--borda);border-radius:12px;background:#fff8ea;
   font-size:clamp(.62rem,1.6vw,.92rem);font-weight:600;line-height:1.15;cursor:pointer;user-select:none;position:relative}
 .casa:hover{border-color:var(--amarelo)}
 .casa.marcada{background:var(--amarelo);border-color:#d9a800;color:#3a2c00}
 .casa.marcada::after{content:"✓";position:absolute;top:2px;right:6px;font-weight:900}
-.casa.livre{background:var(--fundo2);color:var(--amarelo);cursor:default;font-weight:900}
+.casa.livre{background:var(--marrom);color:#ffd94d;cursor:default;font-weight:900}
 .casa.travada{cursor:not-allowed;opacity:.85}
 .dica{color:var(--cinza);font-size:.9rem}
 .lateral ul{list-style:none;margin:0 0 18px;padding:0}
 .lateral li{padding:7px 0;border-bottom:1px solid var(--borda);display:flex;justify-content:space-between;gap:8px}
 .ponto{color:var(--verde)} .ponto.off{color:#c3ccd9}
-.conquista{border:2px solid var(--amarelo);background:#fff8dd;border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.conquista{border:2px solid var(--amarelo);background:#fff3d6;border-radius:12px;padding:10px 12px;margin-bottom:10px}
 .conquista strong{display:block}
 .conquista details{margin-top:6px;font-size:.88rem}
-.conquista summary{cursor:pointer;font-weight:700;color:var(--fundo2)}
+.conquista summary{cursor:pointer;font-weight:700;color:var(--marrom)}
 .conquista li{border:none;padding:3px 0}
 .banner{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:50;
   background:var(--amarelo);color:#3a2c00;font-weight:900;font-size:clamp(1rem,3vw,1.4rem);
   padding:16px 26px;border-radius:999px;box-shadow:0 12px 40px rgba(0,0,0,.45);text-align:center;max-width:92vw}
-footer{text-align:center;color:#8fb0dd;padding:0 16px 26px;font-size:.9rem}
+footer{text-align:center;color:var(--cinza);padding:0 16px 26px;font-size:.9rem}
 @media(max-width:760px){
   .duas-colunas,.layout{grid-template-columns:1fr}
   .grade{gap:5px}.casa{border-radius:9px;padding:3px}
@@ -72,7 +72,7 @@ footer{text-align:center;color:#8fb0dd;padding:0 16px 26px;font-size:.9rem}
 .botao-enorme{display:block;width:100%;padding:22px 16px;margin:12px 0;border:none;border-radius:18px;
   font-size:clamp(1.5rem,6vw,2rem);font-weight:900;letter-spacing:.02em;color:#fff}
 .botao-enorme.criar{background:var(--verde)}
-.botao-enorme.entrar{background:var(--fundo2)}
+.botao-enorme.entrar{background:var(--marrom)}
 #campo-codigo input{font-size:1.5rem;padding:16px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .botao-whatsapp{display:inline-block;background:#25d366;color:#fff;font-weight:800;
