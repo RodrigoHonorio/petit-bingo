@@ -450,10 +450,14 @@
   });
   $("btn-loja").addEventListener("click", () =>
     $("loja-16bits").classList.toggle("recolhido"));
-  $("btn-sair").addEventListener("click", async () => {
-    if (sala) { salaRef().off(); await euRef().child("online").set(false); }
+  async function sairDaSala() {
+    // Volta à página inicial: se a sala terminou (cartela cheia), o
+    // CRIAR SALA reaparece — a menos que alguém já tenha criado outra.
+    if (sala) { salaRef().off(); try { await euRef().child("online").set(false); } catch (e) {} }
     location.href = location.pathname;
-  });
+  }
+  $("btn-sair").addEventListener("click", sairDaSala);
+  $("btn-sair-final").addEventListener("click", sairDaSala);
   $("codigo").addEventListener("keydown", e => { if (e.key === "Enter") entrarSala(); });
   $("nome").addEventListener("keydown", e => { if (e.key === "Enter") entrarSala(); });
 
