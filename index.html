@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Petit Bingo — o jogo de soma não zero</title>
+<link rel="icon" href="logo.jpg">
 <link rel="stylesheet" href="style.css">
 <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-auth-compat.js"></script>
@@ -11,8 +12,13 @@
 </head>
 <body>
 <header class="topo">
+  <img class="logo-img" src="logo.jpg" alt="Petit Journal">
   <div class="logo">PETIT <span>BINGO</span></div>
-  <p class="slogan">o jogo de soma não zero</p>
+  <p class="slogan">o bingo do Petit Journal — inteligência e irreverência, agora em cartela</p>
+  <div class="dupla">
+    <img src="daniel_feliz.png" alt="Daniel Sousa" loading="lazy">
+    <img src="tanguy_felis.png" alt="Tanguy Baghdadi" loading="lazy">
+  </div>
 </header>
 
 <main>
@@ -72,7 +78,7 @@
 </main>
 
 <div id="banner" class="banner hidden" role="status"></div>
-<footer>Feito por petiteiros, para petiteiros.</footer>
+<footer>Feito por petiteiros, para petiteiros. Jogo de fã, sem vínculo oficial com o Petit Journal.</footer>
 
 <script src="logic.js"></script>
 <script src="app.js"></script>

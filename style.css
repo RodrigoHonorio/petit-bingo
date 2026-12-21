@@ -1,6 +1,6 @@
 :root{
   --fundo:#f7ead2; --fundo2:#fff7e8; --cartao:#fffdf6; --tinta:#3d2c18;
-  --amarelo:#e8a91c; --amarelo2:#f5c04a; --verde:#1f9d55; --vermelho:#c93b3b;
+  --amarelo:#d97706; --amarelo2:#f59e0b; --vermelho-jornal:#b91c1c; --verde:#1f9d55; --vermelho:#c93b3b;
   --cinza:#7a6a55; --borda:#e6d5b8; --raio:16px; --marrom:#5b4126;
 }
 *{box-sizing:border-box}
@@ -77,3 +77,15 @@ footer{text-align:center;color:var(--cinza);padding:0 16px 26px;font-size:.9rem}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .botao-whatsapp{display:inline-block;background:#25d366;color:#fff;font-weight:800;
   padding:11px 18px;border-radius:999px;text-decoration:none}
+
+/* cara de Petit Journal: jornal creme, tinta preta, fio vermelho */
+.topo{border-bottom:4px double var(--tinta);max-width:1080px;margin:0 auto}
+.logo-img{width:92px;height:92px;object-fit:cover;border-radius:50%;border:3px solid var(--tinta);box-shadow:0 4px 14px rgba(61,44,24,.25)}
+.logo{font-family:Georgia,"Times New Roman",serif;letter-spacing:.02em;color:#1c1917}
+.logo span{color:var(--vermelho-jornal)}
+.slogan{font-family:Georgia,serif}
+.dupla{display:flex;justify-content:center;gap:14px;margin-top:10px}
+.dupla img{width:64px;height:64px;object-fit:cover;border-radius:50%;border:2px solid var(--borda);background:#fffdf6}
+h1,h2,.instrucao-grande{font-family:Georgia,"Times New Roman",serif}
+.botao-enorme.criar{background:var(--vermelho-jornal)}
+.casa.marcada{background:#fde68a;border-color:var(--amarelo)}
