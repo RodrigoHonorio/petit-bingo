@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Petit Bingo — o jogo de soma não zero</title>
 <link rel="icon" href="logo.jpg">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261221b">
 <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
@@ -24,15 +24,15 @@
 <main>
   <!-- Entrada -->
   <section id="tela-entrada" class="cartao entrada-simples">
-    <p class="instrucao-grande" id="instrucao-entrada">Escreva seu nome e toque num botão. 👇</p>
+    <p class="instrucao-grande" id="instrucao-entrada">Procurando a sala ativa… ⏳</p>
     <p id="sala-ativa-info" class="sala-ativa-info hidden"></p>
     <label class="sr-only" for="nome">Seu nome</label>
     <input id="nome" maxlength="24" placeholder="Seu nome" autocomplete="nickname">
-    <button id="btn-criar" class="botao-enorme criar">🎲 CRIAR SALA</button>
-    <button id="btn-entrar" class="botao-enorme entrar">🚪 ENTRAR</button>
+    <button id="btn-criar" class="botao-enorme criar hidden">🎲 CRIAR SALA</button>
+    <button id="btn-entrar" class="botao-enorme entrar hidden">🚪 ENTRAR</button>
     <div id="campo-codigo" class="hidden">
-      <label class="sr-only" for="codigo">Código da sala</label>
-      <input id="codigo" maxlength="6" placeholder="CÓDIGO DA SALA" autocapitalize="characters">
+      <!-- sem campo de código: sala ativa entra pelo link puro -->
+      <input id="codigo" type="hidden">
     </div>
     <p id="erro-entrada" class="erro" role="alert"></p>
   </section>
@@ -144,7 +144,7 @@
 <div id="banner" class="banner hidden" role="status"></div>
 <footer>Feito por petiteiros, para petiteiros. Jogo de fã, sem vínculo oficial com o Petit Journal.</footer>
 
-<script src="logic.js"></script>
-<script src="app.js"></script>
+<script src="logic.js?v=20261221b"></script>
+<script src="app.js?v=20261221b"></script>
 </body>
 </html>
