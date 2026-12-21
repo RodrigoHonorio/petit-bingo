@@ -26,7 +26,7 @@
   let ultimaMarca = 0;
   let reivindicado = { linha: false, coluna: false, full: false };
   let rodadaVista = null;
-  let ativa = null; // sala ativa global (/activeRoom)
+  let ativa = null; let ativaPronta = false; let ativaResolve = null; const ativaEspera = new Promise(r => { ativaResolve = r; }); function marcarAtivaPronta() { if (!ativaPronta) { ativaPronta = true; ativaResolve(); } } // sala ativa global (/activeRoom)
 
   const salaRef = () => db.ref("rooms/" + sala);
   const euRef = () => db.ref("rooms/" + sala + "/players/" + uid);
@@ -88,20 +88,20 @@
     if (sala) return; // já estou numa sala
     const params = new URLSearchParams(location.search);
     if (L.codigoValido((params.get("sala") || "").toUpperCase())) return; // link direto manda
-    const info = $("sala-ativa-info");
+    const info = $("sala-ativa-info"); $("campo-codigo").classList.add("hidden"); if (!ativaPronta) { $("btn-criar").classList.add("hidden"); $("btn-entrar").classList.add("hidden"); $("instrucao-entrada").textContent = "Procurando a sala ativa… ⏳"; info.classList.add("hidden"); return; }
     if (L.salaAtivaValida(ativa, Date.now())) {
       $("btn-criar").classList.add("hidden");
       $("campo-codigo").classList.add("hidden");
       $("codigo").value = ativa.code;
-      $("btn-entrar").textContent = "🚪 ENTRAR";
+      $("btn-entrar").classList.remove("hidden"); $("btn-entrar").textContent = "🚪 ENTRAR"; erro("");
       $("instrucao-entrada").textContent = "Escreva seu nome e toque ENTRAR. 👇";
       info.textContent = "🎲 Sala de " + (ativa.hostName || "alguém") +
         (ativa.status === "playing" ? " — partida rolando!" : " — aguardando começar.");
       info.classList.remove("hidden");
     } else {
-      $("btn-criar").classList.remove("hidden");
+      $("btn-criar").classList.remove("hidden"); $("btn-entrar").classList.add("hidden"); $("codigo").value = "";
       if ($("codigo").value && ativa && $("codigo").value === ativa.code) $("codigo").value = "";
-      $("instrucao-entrada").textContent = "Escreva seu nome e toque num botão. 👇";
+      $("instrucao-entrada").textContent = "Escreva seu nome e toque CRIAR SALA. 👇";
       info.classList.add("hidden");
     }
   }
@@ -141,21 +141,21 @@
 
   async function entrarSala() {
     if (!nomeValido()) return;
-    // Sem código (nem pelo link): mostra o campo e espera digitar.
+    // Sem sala ativa: nunca pede código; só CRIAR SALA.
     if (!$("codigo").value.trim() && $("campo-codigo").classList.contains("hidden")) {
-      $("campo-codigo").classList.remove("hidden");
-      $("btn-entrar").textContent = "🚪 ENTRAR NA SALA";
-      erro("Digite o código da sala e toque de novo.");
-      $("codigo").focus();
+      atualizarEntrada();
+      // sem campo de código
+      erro("Nenhuma sala ativa agora — escreva seu nome e toque CRIAR SALA. 👇");
+      $("nome").focus();
       return;
     }
     const codigo = $("codigo").value.trim().toUpperCase();
-    if (!L.codigoValido(codigo)) { erro("Código inválido: são 6 letras/números, ex.: ABC234."); return; }
+    if (!L.codigoValido(codigo)) { erro("Nenhuma sala ativa agora — escreva seu nome e toque CRIAR SALA. 👇"); return; }
     erro(""); $("btn-entrar").disabled = true;
     try {
       await garantirLogin();
       const meta = await db.ref("rooms/" + codigo + "/meta").once("value");
-      if (!meta.exists()) { erro("Sala " + codigo + " não existe. Confira o código com quem criou."); return; }
+      if (!meta.exists()) { erro("Essa sala não existe mais. Volte ao link puro do Petit Bingo. 👇"); return; }
       sala = codigo;
       souHost = meta.val().hostUid === uid;
       await entrarComoJogador();
@@ -475,7 +475,7 @@
   });
   $("btn-entrar").addEventListener("click", async () => {
     if (!nomeValido()) return;
-    // Sem código ainda: primeiro revela o campo (sem popup); o popup
+    if (!ativaPronta && !$("codigo").value.trim()) { const b = $("btn-entrar"); b.disabled = true; b.textContent = "⏳ Procurando sala…"; await Promise.race([ativaEspera, new Promise(r => setTimeout(r, 8000))]); b.disabled = false; b.textContent = "🚪 ENTRAR"; atualizarEntrada(); if (!$("codigo").value.trim()) return; } // Sem sala ativa: nunca pede código.
     // aparece quando for entrar de verdade.
     if (!$("codigo").value.trim() && $("campo-codigo").classList.contains("hidden")) {
       entrarSala(); return;
@@ -510,7 +510,7 @@
     else banner("Fica na sala, amor da galera: o anfitrião já pode começar outra rodada. 🎲");
   });
   $("codigo").addEventListener("keydown", e => { if (e.key === "Enter") $("btn-entrar").click(); });
-  $("nome").addEventListener("keydown", e => { if (e.key === "Enter") $("btn-entrar").click(); });
+  $("nome").addEventListener("keydown", e => { if (e.key === "Enter") ($("btn-entrar").classList.contains("hidden") ? $("btn-criar") : $("btn-entrar")).click(); });
 
   // Link de convite ?sala=CODIGO: convidado vê SÓ nome + um botão enorme
   // ENTRAR. Sem criar sala, sem código. Quem criou já entrou como jogador
@@ -521,15 +521,15 @@
     $("codigo").value = salaDoLink;
     $("campo-codigo").classList.add("hidden");
     $("btn-criar").classList.add("hidden");
-    $("btn-entrar").textContent = "🚪 ENTRAR";
+    $("btn-entrar").classList.remove("hidden"); $("btn-entrar").textContent = "🚪 ENTRAR"; erro("");
     document.querySelector(".instrucao-grande").textContent =
       "Você foi convidado! 🎉 Escreva seu nome e toque ENTRAR. 👇";
   }
   const nomeSalvo = localStorage.getItem("petit-nome");
   if (nomeSalvo) $("nome").value = nomeSalvo;
-  // Escuta a sala ativa global para montar a página inicial.
+  atualizarEntrada(); // Escuta a sala ativa global para montar a página inicial.
   garantirLogin().then(() => {
-    ativaRef().on("value", snap => { ativa = snap.val(); atualizarEntrada(); });
+    ativaRef().on("value", snap => { ativa = snap.val(); marcarAtivaPronta(); atualizarEntrada(); }, () => { marcarAtivaPronta(); atualizarEntrada(); });
     setInterval(atualizarEntrada, 60000); // libera sozinho se passar de 24h
-  }).catch(() => { /* sem login anônimo, mantém CRIAR/ENTRAR como antes */ });
+  }).catch(() => { marcarAtivaPronta(); atualizarEntrada(); /* sem login anônimo, mantém CRIAR como antes */ });
 })();
