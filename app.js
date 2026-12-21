@@ -432,9 +432,49 @@
     vistosProntos = true;
   }
 
+  // ---------- popup de honestidade ----------
+  let honestoResolve = null;
+  function pedirHonestidade(tipo) {
+    $("honesto-texto").textContent = tipo === "criar"
+      ? "Você vai criar a sala e ser o anfitrião da brincadeira. 🎲 " +
+        "Promete jogar limpo, marcar só o que realmente ouvir na live e " +
+        "cuidar da sala com carinho? Assim a diversão é de todo mundo — " +
+        "e a sua também, que vitória honesta tem outro sabor. 🏆"
+      : "Que bom te ver por aqui! 🎉 Promete jogar limpo, marcar só o " +
+        "que realmente ouvir na live e respeitar a galera da sala? " +
+        "Assim a diversão é de todo mundo — e a sua também, que vitória " +
+        "honesta tem outro sabor. 🏆";
+    $("popup-honesto").classList.remove("hidden");
+    $("btn-honesto-concordo").focus();
+    return new Promise(res => { honestoResolve = res; });
+  }
+  function fecharHonesto(concordou) {
+    $("popup-honesto").classList.add("hidden");
+    if (honestoResolve) { honestoResolve(concordou); honestoResolve = null; }
+  }
+  $("btn-honesto-concordo").addEventListener("click", () => fecharHonesto(true));
+  $("btn-honesto-x").addEventListener("click", () => fecharHonesto(false));
+  $("popup-honesto").addEventListener("click", e => {
+    if (e.target === $("popup-honesto")) fecharHonesto(false);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && !$("popup-honesto").classList.contains("hidden")) fecharHonesto(false);
+  });
+
   // ---------- ligar botões ----------
-  $("btn-criar").addEventListener("click", criarSala);
-  $("btn-entrar").addEventListener("click", entrarSala);
+  $("btn-criar").addEventListener("click", async () => {
+    if (!nomeValido()) return;
+    if (await pedirHonestidade("criar")) criarSala();
+  });
+  $("btn-entrar").addEventListener("click", async () => {
+    if (!nomeValido()) return;
+    // Sem código ainda: primeiro revela o campo (sem popup); o popup
+    // aparece quando for entrar de verdade.
+    if (!$("codigo").value.trim() && $("campo-codigo").classList.contains("hidden")) {
+      entrarSala(); return;
+    }
+    if (await pedirHonestidade("entrar")) entrarSala();
+  });
   $("btn-iniciar").addEventListener("click", iniciar);
   $("btn-encerrar").addEventListener("click", encerrar);
   $("btn-nova-rodada").addEventListener("click", novaRodada);
@@ -458,8 +498,8 @@
   }
   $("btn-sair").addEventListener("click", sairDaSala);
   $("btn-sair-final").addEventListener("click", sairDaSala);
-  $("codigo").addEventListener("keydown", e => { if (e.key === "Enter") entrarSala(); });
-  $("nome").addEventListener("keydown", e => { if (e.key === "Enter") entrarSala(); });
+  $("codigo").addEventListener("keydown", e => { if (e.key === "Enter") $("btn-entrar").click(); });
+  $("nome").addEventListener("keydown", e => { if (e.key === "Enter") $("btn-entrar").click(); });
 
   // Link de convite ?sala=CODIGO: convidado vê SÓ nome + um botão enorme
   // ENTRAR. Sem criar sala, sem código. Quem criou já entrou como jogador
